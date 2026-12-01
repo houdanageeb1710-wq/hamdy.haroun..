@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة المقايسات والتحضيرات - شركة إخوة حمدي هارون لشيش الحصيرة</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- SheetJS (xlsx) for Real Excel Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <!-- html2canvas for PNG Report Export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            navyBase: '#090f1d',
+            navyCard: '#111b31',
+            navyElevated: '#172440',
+            navyInput: '#070c17',
+            goldMain: '#f59e0b',
+            goldBright: '#fbbf24',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      font-family: 'Cairo', sans-serif;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #090f1d;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .luxury-card {
+      background: linear-gradient(145deg, #131f38 0%, #0d1629 100%);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      box-shadow: 0 22px 48px -18px rgba(0, 0, 0, 0.75);
+    }
+
+    .gold-cta {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      color: #090f1d;
+      box-shadow: 0 10px 24px -6px rgba(245, 158, 11, 0.45);
+    }
+
+    .gold-cta:hover {
+      background: linear-gradient(135deg, #fcd34d 0%, #fbbf24 55%, #f59e0b 100%);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(1) saturate(3) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #090f1d;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #263656;
+      border-radius: 9999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #f59e0b;
+    }
+  </style>
+</head>
+<body class="bg-navyBase text-slate-100 antialiased selection:bg-goldMain selection:text-slate-950">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. INITIAL PROFILE SELECTION & FIREBASE LOGIN SCREEN                  -->
+  <!-- ===================================================================== -->
+  <section id="login-screen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+      <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-44 bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+      <!-- Cloud Status Pill -->
+      <div class="flex justify-center mb-5">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>مربوط بالسحابة — Firebase Realtime</span>
+        </div>
+      </div>
+
+      <!-- Brand Emblem -->
+      <div class="flex justify-center mb-4">
+        <div class="w-16 h-16 rounded-2xl gold-cta flex items-center justify-center text-2xl shadow-lg">
+          <i class="fa-solid fa-blinds"></i>
+        </div>
+      </div>
+
+      <!-- Brand Title -->
+      <div class="text-center mb-7">
+        <h1 class="text-xl sm:text-2xl font-black text-white leading-snug">شركة إخوة حمدي هارون لشيش الحصيرة</h1>
+        <p class="text-xs sm:text-sm font-bold text-amber-400 mt-1">منظومة المقايسات والتحضيرات السحابية</p>
+      </div>
+
+      <!-- Account Profile Cards -->
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-amber-400 mb-2">
+            <i class="fa-solid fa-id-badge ml-1"></i> اختر ملف الحساب
+          </label>
+          <div id="profile-cards-grid" class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-profile="هدى" class="profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-right transition cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shrink-0">هـ</div>
+              <span class="text-sm font-black text-white">هدى</span>
+            </button>
+
+            <button type="button" data-profile="يوسف" class="profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border border-slate-700/80 bg-navyInput/80 hover:border-amber-400/50 text-right transition cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-slate-800 text-amber-400 font-black flex items-center justify-center text-sm shrink-0">ي</div>
+              <span class="text-sm font-black text-slate-200">يوسف</span>
+            </button>
+
+            <button type="button" data-profile="إيمان" class="profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border border-slate-700/80 bg-navyInput/80 hover:border-amber-400/50 text-right transition cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-slate-800 text-amber-400 font-black flex items-center justify-center text-sm shrink-0">إ</div>
+              <span class="text-sm font-black text-slate-200">إيمان</span>
+            </button>
+
+            <button type="button" data-profile="م. حمدي هارون" class="profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border border-slate-700/80 bg-navyInput/80 hover:border-amber-400/50 text-right transition cursor-pointer">
+              <div class="w-9 h-9 rounded-xl bg-slate-800 text-amber-400 font-black flex items-center justify-center text-sm shrink-0">ح</div>
+              <span class="text-xs sm:text-sm font-black text-slate-200 leading-tight">م. حمدي هارون</span>
+            </button>
+          </div>
+          <input type="hidden" id="selected-profile-input" value="هدى" />
+        </div>
+
+        <!-- Password Input -->
+        <div>
+          <label for="login-password-input" class="block text-xs font-bold text-amber-400 mb-1.5">
+            <i class="fa-solid fa-key ml-1"></i> كلمة المرور
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="login-password-input"
+              required
+              autocomplete="current-password"
+              placeholder="أدخل كلمة المرور الخاصة بالحساب"
+              class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-2xl px-4 py-3.5 pl-11 text-white text-sm font-semibold placeholder-slate-500 outline-none transition"
+            />
+            <button
+              type="button"
+              id="toggle-password-visibility"
+              aria-label="إظهار أو إخفاء كلمة المرور"
+              class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-amber-400 p-1 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clear Arabic Error Alert -->
+        <div id="login-error-banner" class="hidden rounded-2xl bg-rose-500/15 border border-rose-500/40 p-3.5 text-xs font-bold text-rose-200 flex items-start gap-2.5 leading-relaxed">
+          <i class="fa-solid fa-circle-exclamation text-rose-400 text-sm shrink-0 mt-0.5"></i>
+          <span id="login-error-message"></span>
+        </div>
+
+        <button
+          type="submit"
+          id="login-submit-btn"
+          class="w-full gold-cta font-black text-sm sm:text-base py-3.5 rounded-2xl flex items-center justify-center gap-2 transition transform active:scale-[0.99] cursor-pointer mt-2"
+        >
+          <span>تسجيل الدخول</span>
+          <i class="fa-solid fa-arrow-left"></i>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. MAIN APPLICATION WORKSPACE                                        -->
+  <!-- ===================================================================== -->
+  <div id="workspace-shell" class="hidden min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 bg-navyCard/95 backdrop-blur border-b border-slate-800/90">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl gold-cta flex items-center justify-center text-lg shrink-0">
+            <i class="fa-solid fa-blinds"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-black text-white">شركة إخوة حمدي هارون لشيش الحصيرة</h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>مزامنة لحظية نشطة</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 font-semibold">
+              الحساب النشط: <span id="active-user-label" class="text-amber-400 font-extrabold"></span>
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="sign-out-btn"
+          class="bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>تسجيل خروج</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+      <!-- Top Summary KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="luxury-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] sm:text-xs font-bold text-slate-400">إجمالي المقايسات</p>
+            <p id="kpi-total-measurements" class="text-2xl sm:text-3xl font-black text-white mt-1">0</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-ruler-combined"></i>
+          </div>
+        </div>
+
+        <div class="luxury-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] sm:text-xs font-bold text-slate-400">فتحات المقايسات</p>
+            <p id="kpi-measured-openings" class="text-2xl sm:text-3xl font-black text-sky-400 mt-1">0</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-border-all"></i>
+          </div>
+        </div>
+
+        <div class="luxury-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] sm:text-xs font-bold text-slate-400">الفتحات المنفذة (تحضير)</p>
+            <p id="kpi-executed-openings" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-check-double"></i>
+          </div>
+        </div>
+
+        <div class="luxury-card rounded-2xl p-4 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] sm:text-xs font-bold text-slate-400">نسبة التنفيذ العامة</p>
+            <p id="kpi-execution-rate" class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">0%</p>
+          </div>
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-purple-500/15 text-purple-300 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
+        <button
+          type="button"
+          data-section="sec-measurements"
+          class="workspace-tab-btn bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-file-circle-plus"></i>
+          <span>تسجيل مقايسة</span>
+        </button>
+
+        <button
+          type="button"
+          data-section="sec-preparations"
+          class="workspace-tab-btn bg-navyCard hover:bg-navyElevated text-slate-300 border border-slate-700/80 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-screwdriver-wrench text-amber-400"></i>
+          <span>تسجيل تحضير</span>
+        </button>
+
+        <button
+          type="button"
+          data-section="sec-reports"
+          class="workspace-tab-btn bg-navyCard hover:bg-navyElevated text-slate-300 border border-slate-700/80 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-chart-pie text-amber-400"></i>
+          <span>تقارير المدير والإحصائيات</span>
+        </button>
+
+        <!-- Manager / Admin Archive Tab (هدى & م. حمدي هارون) -->
+        <button
+          type="button"
+          id="tab-btn-deleted-archive"
+          data-section="sec-archive"
+          class="hidden workspace-tab-btn bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer mr-auto"
+        >
+          <i class="fa-solid fa-box-archive"></i>
+          <span>سجل المحذوفات</span>
+          <span id="archive-count-badge" class="bg-rose-500 text-white text-[10px] font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 1: MEASUREMENTS ENTRY & LOG (تسجيل مقايسة)               -->
+      <!-- ================================================================= -->
+      <section id="sec-measurements" class="workspace-section space-y-6">
+        <div class="luxury-card rounded-3xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-plus-circle text-amber-400"></i>
+              <span>إضافة مقايسة جديدة</span>
+            </h3>
+            <span class="text-[11px] font-bold text-slate-300 bg-navyInput border border-slate-700/80 px-3 py-1.5 rounded-full">
+              <i class="fa-solid fa-radar text-amber-400 ml-1"></i> كشف المقايسات المتقاربة (فارق ±0.10 م² / ~10 سم) مفعل تلقائياً
+            </span>
+          </div>
+
+          <form id="measurement-entry-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+            <div class="lg:col-span-2">
+              <label for="meas-client-input" class="block text-xs font-bold text-slate-300 mb-1.5">اسم العميل *</label>
+              <input
+                type="text"
+                id="meas-client-input"
+                required
+                placeholder="مثال: أ. كريم حسن"
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="meas-openings-input" class="block text-xs font-bold text-slate-300 mb-1.5">عدد الفتحات *</label>
+              <input
+                type="number"
+                id="meas-openings-input"
+                required
+                min="1"
+                step="1"
+                placeholder="مثال: 5"
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="meas-area-input" class="block text-xs font-bold text-slate-300 mb-1.5">إجمالي المساحة (م²) *</label>
+              <input
+                type="number"
+                id="meas-area-input"
+                required
+                min="0.01"
+                step="0.01"
+                placeholder="مثال: 14.50"
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="meas-date-input" class="block text-xs font-bold text-slate-300 mb-1.5">تاريخ المقايسة</label>
+              <input
+                type="date"
+                id="meas-date-input"
+                required
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="meas-owner-input" class="block text-xs font-bold text-slate-300 mb-1.5">القائم بالمقايسة</label>
+              <input
+                type="text"
+                id="meas-owner-input"
+                readonly
+                class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-amber-400 font-extrabold outline-none cursor-not-allowed"
+              />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-4">
+              <label for="meas-notes-input" class="block text-xs font-bold text-slate-300 mb-1.5">ملاحظات</label>
+              <input
+                type="text"
+                id="meas-notes-input"
+                placeholder="تفاصيل الشرائح، الصندوق، الموتور أو موقع العميل..."
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-2 flex items-end">
+              <button
+                type="submit"
+                class="w-full gold-cta font-black text-sm py-3 px-5 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span>حفظ المقايسة</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Measurements Log Table -->
+        <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-black text-white">سجل المقايسات وحالة التنفيذ</h3>
+              <p class="text-xs text-slate-400 font-semibold">يتم احتساب "تنفيذ" تلقائياً عند مطابقة التحضير لنفس العميل وعدد الفتحات</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input
+                  type="text"
+                  id="filter-meas-client"
+                  placeholder="بحث باسم العميل..."
+                  class="bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl pr-8 pl-3 py-2 text-xs text-white font-semibold outline-none w-48 sm:w-56"
+                />
+              </div>
+
+              <input
+                type="date"
+                id="filter-meas-date"
+                class="bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none"
+              />
+
+              <button
+                type="button"
+                id="reset-meas-filters-btn"
+                class="bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold px-3 py-2 rounded-xl transition cursor-pointer"
+              >
+                الكل
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-navyInput text-slate-400 text-xs font-extrabold border-b border-slate-800">
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-4">اسم العميل</th>
+                  <th class="py-3.5 px-4">عدد الفتحات</th>
+                  <th class="py-3.5 px-4">إجمالي المساحة (م²)</th>
+                  <th class="py-3.5 px-4">حالة المقايسة</th>
+                  <th class="py-3.5 px-4">القائم بالمقايسة</th>
+                  <th class="py-3.5 px-4">حالة التنفيذ</th>
+                  <th class="py-3.5 px-4">ملاحظات</th>
+                  <th id="th-meas-delete" class="hidden py-3.5 px-4 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="measurements-table-body" class="divide-y divide-slate-800/80 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 2: PREPARATIONS ENTRY & LOG (تسجيل تحضير)               -->
+      <!-- ================================================================= -->
+      <section id="sec-preparations" class="workspace-section hidden space-y-6">
+        <div class="luxury-card rounded-3xl p-5 sm:p-6">
+          <div class="mb-5">
+            <h3 class="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <i class="fa-solid fa-screwdriver-wrench text-amber-400"></i>
+              <span>تسجيل تحضير جديد</span>
+            </h3>
+            <p class="text-xs text-slate-400 font-semibold mt-1">
+              عند تسجيل تحضير يطابق اسم العميل وعدد الفتحات لمقايسة سابقة، يُحتسب تلقائياً كـ "تنفيذ" لصاحب المقايسة
+            </p>
+          </div>
+
+          <form id="preparation-entry-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div>
+              <label for="prep-client-input" class="block text-xs font-bold text-slate-300 mb-1.5">اسم العميل *</label>
+              <input
+                type="text"
+                id="prep-client-input"
+                required
+                list="existing-clients-datalist"
+                placeholder="مثال: أ. كريم حسن"
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+              <datalist id="existing-clients-datalist"></datalist>
+            </div>
+
+            <div>
+              <label for="prep-openings-input" class="block text-xs font-bold text-slate-300 mb-1.5">عدد الفتحات *</label>
+              <input
+                type="number"
+                id="prep-openings-input"
+                required
+                min="1"
+                step="1"
+                placeholder="مثال: 5"
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="prep-date-input" class="block text-xs font-bold text-slate-300 mb-1.5">تاريخ التحضير *</label>
+              <input
+                type="date"
+                id="prep-date-input"
+                required
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold outline-none transition"
+              />
+            </div>
+
+            <div>
+              <label for="prep-employee-select" class="block text-xs font-bold text-slate-300 mb-1.5">القائم بالتحضير *</label>
+              <select
+                id="prep-employee-select"
+                required
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-bold outline-none transition cursor-pointer"
+              >
+                <option value="هدى">هدى</option>
+                <option value="يوسف">يوسف</option>
+                <option value="إيمان">إيمان</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="prep-notes-input" class="block text-xs font-bold text-slate-300 mb-1.5">ملاحظات</label>
+              <input
+                type="text"
+                id="prep-notes-input"
+                placeholder="ملاحظات التحضير..."
+                class="w-full bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white font-semibold outline-none transition"
+              />
+            </div>
+
+            <div class="sm:col-span-2 lg:col-span-5 flex justify-end pt-1">
+              <button
+                type="submit"
+                class="w-full sm:w-auto gold-cta font-black text-sm py-3 px-7 rounded-xl flex items-center justify-center gap-2 transition cursor-pointer"
+              >
+                <i class="fa-solid fa-check-circle"></i>
+                <span>حفظ التحضير وتسجيل التنفيذ</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Preparations Log Table -->
+        <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h3 class="text-base sm:text-lg font-black text-white">سجل التحضيرات والربط بالتنفيذ</h3>
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-navyInput text-slate-400 text-xs font-extrabold border-b border-slate-800">
+                  <th class="py-3.5 px-4">التاريخ</th>
+                  <th class="py-3.5 px-4">اسم العميل</th>
+                  <th class="py-3.5 px-4">عدد الفتحات</th>
+                  <th class="py-3.5 px-4">القائم بالتحضير</th>
+                  <th class="py-3.5 px-4">حالة التنفيذ / صاحب المقايسة</th>
+                  <th class="py-3.5 px-4">ملاحظات</th>
+                  <th id="th-prep-delete" class="hidden py-3.5 px-4 text-center">حذف</th>
+                </tr>
+              </thead>
+              <tbody id="preparations-table-body" class="divide-y divide-slate-800/80 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 3: DAILY & MONTHLY REPORTS + MANAGER STATISTICS             -->
+      <!-- ================================================================= -->
+      <section id="sec-reports" class="workspace-section hidden space-y-6">
+        <!-- Filter & Export Controls -->
+        <div class="luxury-card rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <label for="report-filter-mode" class="block text-[11px] font-bold text-slate-400 mb-1">نوع التقرير</label>
+              <select id="report-filter-mode" class="bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none cursor-pointer">
+                <option value="month">تقرير شهري</option>
+                <option value="day">تقرير يومي</option>
+                <option value="all">إجمالي كل الفترات</option>
+              </select>
+            </div>
+
+            <div id="report-month-container">
+              <label for="report-month-picker" class="block text-[11px] font-bold text-slate-400 mb-1">الشهر</label>
+              <input type="month" id="report-month-picker" class="bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+            </div>
+
+            <div id="report-day-container" class="hidden">
+              <label for="report-day-picker" class="block text-[11px] font-bold text-slate-400 mb-1">اليوم</label>
+              <input type="date" id="report-day-picker" class="bg-navyInput border border-slate-700 focus:border-amber-400 rounded-xl px-3.5 py-2 text-xs font-bold text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              id="export-xlsx-btn"
+              class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-file-excel text-sm"></i>
+              <span>تصدير Excel (.xlsx)</span>
+            </button>
+
+            <button
+              type="button"
+              id="export-png-btn"
+              class="gold-cta font-black text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-image text-sm"></i>
+              <span>تحميل التقرير PNG</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Report Capture Container -->
+        <div id="report-export-zone" class="space-y-6 bg-navyBase p-2 sm:p-4 rounded-3xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-lg font-black text-white">إحصائيات المدير ونسب التنفيذ — شركة إخوة حمدي هارون</h3>
+              <p id="report-period-caption" class="text-xs font-bold text-amber-400 mt-0.5"></p>
+            </div>
+            <span id="report-timestamp-caption" class="text-xs text-slate-400 font-semibold"></span>
+          </div>
+
+          <!-- Per-Person Breakdown Cards (هدى، يوسف، إيمان) -->
+          <div id="per-person-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <!-- Per-Person Detailed Table -->
+          <div class="luxury-card rounded-3xl p-5 space-y-3">
+            <h4 class="text-sm sm:text-base font-black text-white">تفاصيل الفتحات المسجلة مقابل الفتحات المنفذة لكل فرد</h4>
+            <div class="overflow-x-auto rounded-2xl border border-slate-800">
+              <table class="w-full text-right border-collapse">
+                <thead>
+                  <tr class="bg-navyInput text-slate-400 text-xs font-extrabold border-b border-slate-800">
+                    <th class="py-3 px-4">الاسم</th>
+                    <th class="py-3 px-4">المقايسات</th>
+                    <th class="py-3 px-4">المساحة (م²)</th>
+                    <th class="py-3 px-4">فتحات المقايسات</th>
+                    <th class="py-3 px-4">فتحات منفذة</th>
+                    <th class="py-3 px-4">نسبة التنفيذ</th>
+                  </tr>
+                </thead>
+                <tbody id="per-person-table-body" class="divide-y divide-slate-800/80 text-xs sm:text-sm"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SECTION 4: SOFT DELETE ARCHIVE (سجل المحذوفات)                    -->
+      <!-- ================================================================= -->
+      <section id="sec-archive" class="workspace-section hidden space-y-6">
+        <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4 border border-rose-500/30">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-rose-300 flex items-center gap-2">
+              <i class="fa-solid fa-box-archive"></i>
+              <span>سجل المحذوفات المؤرشفة (<code class="text-amber-400">deleted_archive</code>)</span>
+            </h3>
+            <p class="text-xs text-slate-400 font-semibold mt-1">
+              يتم نقل السجلات المحذوفة إلى الأرشيف السحابي مع إمكانية استعادتها في أي وقت
+            </p>
+          </div>
+
+          <div class="overflow-x-auto rounded-2xl border border-slate-800">
+            <table class="w-full text-right border-collapse">
+              <thead>
+                <tr class="bg-navyInput text-slate-400 text-xs font-extrabold border-b border-slate-800">
+                  <th class="py-3.5 px-4">النوع</th>
+                  <th class="py-3.5 px-4">البيانات</th>
+                  <th class="py-3.5 px-4">تاريخ الحذف</th>
+                  <th class="py-3.5 px-4 text-center">استعادة</th>
+                </tr>
+              </thead>
+              <tbody id="archive-table-body" class="divide-y divide-slate-800/80 text-xs sm:text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- NEAR-DUPLICATE MEASUREMENT MODAL (~10 cm / <= 0.10 m² DIFFERENCE)    -->
+  <!-- ===================================================================== -->
+  <div id="near-duplicate-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-amber-400/50">
+      <div class="flex items-center gap-3 text-amber-400">
+        <div class="w-11 h-11 rounded-2xl bg-amber-500/15 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-code-compare"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-white">تنبيه مقايسة متقاربة المساحة</h3>
+          <p class="text-xs text-amber-300 font-bold">توجد مقايسة سابقة لنفس العميل وعدد الفتحات بفارق قريب (~10 سم / ≤ 0.10 م²)</p>
+        </div>
+      </div>
+
+      <div id="near-duplicate-details" class="bg-navyInput border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-300 space-y-1"></div>
+
+      <p class="text-xs font-bold text-slate-200">اختر تصنيف هذه المقايسة قبل الحفظ:</p>
+
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button
+          type="button"
+          id="flag-modified-btn"
+          class="gold-cta font-black text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-pen-ruler"></i>
+          <span>مقايسة معدلة</span>
+        </button>
+
+        <button
+          type="button"
+          id="flag-original-btn"
+          class="bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-black text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <i class="fa-solid fa-file-circle-check"></i>
+          <span>مقايسة أصلية</span>
+        </button>
+      </div>
+
+      <button type="button" id="cancel-near-duplicate-btn" class="w-full text-center text-xs font-bold text-slate-400 hover:text-white pt-1 cursor-pointer">
+        إلغاء
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SOFT DELETE CONFIRMATION MODAL                                        -->
+  <!-- ===================================================================== -->
+  <div id="soft-delete-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="luxury-card w-full max-w-md rounded-3xl p-6 space-y-4 border border-rose-500/40">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl shrink-0">
+          <i class="fa-solid fa-trash-can"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-black text-white">نقل السجل إلى الأرشيف</h3>
+          <p id="soft-delete-summary" class="text-xs text-slate-400 font-semibold mt-0.5"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button type="button" id="cancel-soft-delete-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold hover:text-white cursor-pointer">إلغاء</button>
+        <button type="button" id="confirm-soft-delete-btn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">نقل إلى المحذوفات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FIREBASE v10 MODULAR SDK + APPLICATION LOGIC                          -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      remove,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    // Exact Firebase project configuration for hamdy-haroun
+    const firebaseConfig = {
+      apiKey: "AIzaSyAc880DPqRx3pzuqMc_YhY6Ux05DnWzvDo",
+      authDomain: "hamdy-haroun.firebaseapp.com",
+      databaseURL: "https://hamdy-haroun-default-rtdb.firebaseio.com",
+      projectId: "hamdy-haroun",
+      storageBucket: "hamdy-haroun.firebasestorage.app",
+      messagingSenderId: "423181542047",
+      appId: "1:423181542047:web:0138ac759b9160e9ebf8aa",
+      measurementId: "G-ZKP1P7SGT6"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    // Ensure session persists across reloads and browser restarts
+    setPersistence(auth, browserLocalPersistence).catch((err) => {
+      console.error("Persistence setting warning:", err);
+    });
+
+    // Account profile mapping matching Firebase Authentication users
+    const PROFILE_TO_EMAIL = {
+      'هدى': 'houda@hamdyharoun.com',
+      'يوسف': 'youseef@hamdyharoun.com',
+      'إيمان': 'iman@hamdyharoun.com',
+      'م. حمدي هارون': 'manager@hamdyharoun.com'
+    };
+
+    const EMAIL_TO_PROFILE = {
+      'houda@hamdyharoun.com': 'هدى',
+      'youseef@hamdyharoun.com': 'يوسف',
+      'iman@hamdyharoun.com': 'إيمان',
+      'manager@hamdyharoun.com': 'م. حمدي هارون'
+    };
+
+    const ADMIN_EMAILS = ['houda@hamdyharoun.com', 'manager@hamdyharoun.com'];
+    const STAFF_PROFILES = ['هدى', 'يوسف', 'إيمان'];
+
+    let activeEmail = null;
+    let activeProfileName = null;
+    let measurementsList = [];
+    let preparationsList = [];
+    let archiveList = [];
+    let pendingMeasurementData = null;
+    let pendingSoftDelete = null;
+
+    // Date & text helpers
+    function todayDateString() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function currentMonthString() {
+      return todayDateString().slice(0, 7);
+    }
+
+    function normalizeText(str) {
+      return (str || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/\s+/g, ' ');
+    }
+
+    function isManagerOrAdmin() {
+      return ADMIN_EMAILS.includes((activeEmail || '').toLowerCase());
+    }
+
+    function showToast(msg, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-emerald-600 text-white border-emerald-400',
+        warning: 'bg-amber-500 text-slate-950 border-amber-300',
+        error: 'bg-rose-600 text-white border-rose-400',
+        info: 'bg-sky-600 text-white border-sky-400'
+      };
+      const iconMap = {
+        success: 'fa-circle-check',
+        warning: 'fa-triangle-exclamation',
+        error: 'fa-circle-xmark',
+        info: 'fa-circle-info'
+      };
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs font-extrabold transition-all duration-300 ${palette[variant] || palette.info}`;
+      toast.innerHTML = `<i class="fa-solid ${iconMap[variant] || iconMap.info} text-sm"></i><span>${msg}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // PROFILE SELECTION & AUTHENTICATION
+    // =========================================================================
+    const profileButtons = document.querySelectorAll('.profile-card-btn');
+    const selectedProfileInput = document.getElementById('selected-profile-input');
+    const loginPasswordInput = document.getElementById('login-password-input');
+    const togglePasswordBtn = document.getElementById('toggle-password-visibility');
+    const loginErrorBanner = document.getElementById('login-error-banner');
+    const loginErrorMessage = document.getElementById('login-error-message');
+    const loginSubmitBtn = document.getElementById('login-submit-btn');
+
+    profileButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const chosen = btn.getAttribute('data-profile');
+        selectedProfileInput.value = chosen;
+        loginErrorBanner.classList.add('hidden');
+
+        profileButtons.forEach((b) => {
+          b.className = 'profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border border-slate-700/80 bg-navyInput/80 hover:border-amber-400/50 text-right transition cursor-pointer';
+          b.querySelector('div').className = 'w-9 h-9 rounded-xl bg-slate-800 text-amber-400 font-black flex items-center justify-center text-sm shrink-0';
+          b.querySelector('span').className = 'text-xs sm:text-sm font-black text-slate-200 leading-tight';
+        });
+
+        btn.className = 'profile-card-btn flex items-center gap-2.5 p-3 rounded-2xl border-2 border-amber-400 bg-amber-500/15 text-right transition cursor-pointer';
+        btn.querySelector('div').className = 'w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shrink-0';
+        btn.querySelector('span').className = 'text-xs sm:text-sm font-black text-white leading-tight';
+        loginPasswordInput.focus();
+      });
+    });
+
+    togglePasswordBtn.addEventListener('click', () => {
+      const isHidden = loginPasswordInput.type === 'password';
+      loginPasswordInput.type = isHidden ? 'text' : 'password';
+      togglePasswordBtn.innerHTML = isHidden ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      loginErrorBanner.classList.add('hidden');
+
+      const profileName = selectedProfileInput.value;
+      const password = loginPasswordInput.value;
+      const email = PROFILE_TO_EMAIL[profileName];
+
+      if (!email || !password) return;
+
+      loginSubmitBtn.disabled = true;
+      loginSubmitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>جاري تسجيل الدخول...</span>';
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginPasswordInput.value = '';
+      } catch (error) {
+        console.error('Authentication error:', error);
+        let msg = 'حدث خطأ أثناء تسجيل الدخول. حاول مرة أخرى.';
+        switch (error.code) {
+          case 'auth/invalid-credential':
+          case 'auth/wrong-password':
+            msg = 'كلمة المرور غير صحيحة لهذا الحساب. تحقق من الأحرف واللغة ثم أعد المحاولة.';
+            break;
+          case 'auth/user-not-found':
+            msg = `الحساب (${email}) غير موجود في Firebase Authentication.`;
+            break;
+          case 'auth/invalid-email':
+            msg = 'صيغة البريد الإلكتروني المرتبط بالحساب غير صحيحة.';
+            break;
+          case 'auth/too-many-requests':
+            msg = 'تم حظر المحاولات مؤقتاً لكثرة المحاولات الخاطئة. يرجى الانتظار قليلاً ثم المحاولة.';
+            break;
+          case 'auth/network-request-failed':
+            msg = 'تعذر الاتصال بالإنترنت أو بخوادم Firebase.';
+            break;
+          default:
+            msg = `تعذر تسجيل الدخول (${error.code || 'خطأ غير متوقع'}).`;
+        }
+        loginErrorMessage.textContent = msg;
+        loginErrorBanner.classList.remove('hidden');
+      } finally {
+        loginSubmitBtn.disabled = false;
+        loginSubmitBtn.innerHTML = '<span>تسجيل الدخول</span><i class="fa-solid fa-arrow-left"></i>';
+      }
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email) {
+        activeEmail = user.email.toLowerCase();
+        activeProfileName = EMAIL_TO_PROFILE[activeEmail] || user.email;
+        activateWorkspace();
+        bindDatabaseStreams();
+      } else {
+        activeEmail = null;
+        activeProfileName = null;
+        document.getElementById('workspace-shell').classList.add('hidden');
+        document.getElementById('login-screen').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('sign-out-btn').addEventListener('click', async () => {
+      await signOut(auth);
+      showToast('تم تسجيل الخروج', 'info');
+    });
+
+    function activateWorkspace() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('workspace-shell').classList.remove('hidden');
+      document.getElementById('active-user-label').textContent = activeProfileName;
+
+      const today = todayDateString();
+      document.getElementById('meas-date-input').value = today;
+      document.getElementById('meas-owner-input').value = activeProfileName;
+      document.getElementById('prep-date-input').value = today;
+      document.getElementById('report-month-picker').value = currentMonthString();
+      document.getElementById('report-day-picker').value = today;
+
+      if (STAFF_PROFILES.includes(activeProfileName)) {
+        document.getElementById('prep-employee-select').value = activeProfileName;
+      }
+
+      const canArchive = isManagerOrAdmin();
+      document.getElementById('tab-btn-deleted-archive').classList.toggle('hidden', !canArchive);
+      document.getElementById('th-meas-delete').classList.toggle('hidden', !canArchive);
+      document.getElementById('th-prep-delete').classList.toggle('hidden', !canArchive);
+
+      refreshUI();
+    }
+
+    // =========================================================================
+    // REALTIME DATABASE STREAMS
+    // =========================================================================
+    function bindDatabaseStreams() {
+      onValue(ref(db, 'measurements'), (snap) => {
+        const raw = snap.val() || {};
+        measurementsList = Object.keys(raw).map((key) => ({ id: key, ...raw[key] }));
+        measurementsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        refreshUI();
+      });
+
+      onValue(ref(db, 'preparations'), (snap) => {
+        const raw = snap.val() || {};
+        preparationsList = Object.keys(raw).map((key) => ({ id: key, ...raw[key] }));
+        preparationsList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        refreshUI();
+      });
+
+      if (isManagerOrAdmin()) {
+        onValue(ref(db, 'deleted_archive'), (snap) => {
+          const raw = snap.val() || {};
+          archiveList = Object.keys(raw).map((key) => ({ archiveKey: key, ...raw[key] }));
+          archiveList.sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+          renderArchiveTable();
+        });
+      }
+    }
+
+    // =========================================================================
+    // MEASUREMENTS & NEAR-DUPLICATE DETECTION (~10 cm / <= 0.10 m²)
+    // =========================================================================
+    function detectNearDuplicateMeasurement(clientName, openings, area) {
+      const targetClient = normalizeText(clientName);
+      const targetOpenings = Number(openings);
+      const targetArea = Number(area);
+
+      return measurementsList.find((m) => {
+        const sameClient = normalizeText(m.clientName) === targetClient;
+        const sameOpenings = Number(m.openings) === targetOpenings;
+        // ~10 cm difference threshold mapped to area tolerance (<= 0.10 m²)
+        const areaDelta = Math.abs(Number(m.area) - targetArea);
+        return sameClient && sameOpenings && areaDelta <= 0.10;
+      });
+    }
+
+    async function persistMeasurement(payload) {
+      const itemId = 'meas_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      try {
+        await set(ref(db, `measurements/${itemId}`), payload);
+        document.getElementById('measurement-entry-form').reset();
+        document.getElementById('meas-date-input').value = todayDateString();
+        document.getElementById('meas-owner-input').value = activeProfileName;
+        showToast(`تم حفظ المقايسة (${payload.statusFlag}) في السحابة`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر حفظ المقايسة في قاعدة البيانات', 'error');
+      }
+    }
+
+    document.getElementById('measurement-entry-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const clientName = document.getElementById('meas-client-input').value.trim();
+      const openings = parseInt(document.getElementById('meas-openings-input').value, 10);
+      const area = parseFloat(document.getElementById('meas-area-input').value);
+      const date = document.getElementById('meas-date-input').value;
+      const recordedBy = document.getElementById('meas-owner-input').value;
+      const notes = document.getElementById('meas-notes-input').value.trim();
+
+      const record = {
+        clientName,
+        openings,
+        area,
+        date,
+        recordedBy,
+        notes,
+        statusFlag: 'أصلية',
+        createdAt: Date.now()
+      };
+
+      const match = detectNearDuplicateMeasurement(clientName, openings, area);
+      if (match) {
+        pendingMeasurementData = record;
+        document.getElementById('near-duplicate-details').innerHTML = `
+          <div>• <strong>العميل:</strong> ${match.clientName}</div>
+          <div>• <strong>المقايسة السابقة:</strong> ${match.openings} فتحات — مساحة ${Number(match.area).toFixed(2)} م²</div>
+          <div>• <strong>بواسطة:</strong> ${match.recordedBy} بتاريخ ${match.date}</div>
+        `;
+        document.getElementById('near-duplicate-modal').classList.remove('hidden');
+      } else {
+        await persistMeasurement(record);
+      }
+    });
+
+    document.getElementById('flag-modified-btn').addEventListener('click', async () => {
+      if (!pendingMeasurementData) return;
+      const updated = { ...pendingMeasurementData, statusFlag: 'معدلة' };
+      pendingMeasurementData = null;
+      document.getElementById('near-duplicate-modal').classList.add('hidden');
+      await persistMeasurement(updated);
+    });
+
+    document.getElementById('flag-original-btn').addEventListener('click', async () => {
+      if (!pendingMeasurementData) return;
+      const updated = { ...pendingMeasurementData, statusFlag: 'أصلية' };
+      pendingMeasurementData = null;
+      document.getElementById('near-duplicate-modal').classList.add('hidden');
+      await persistMeasurement(updated);
+    });
+
+    document.getElementById('cancel-near-duplicate-btn').addEventListener('click', () => {
+      pendingMeasurementData = null;
+      document.getElementById('near-duplicate-modal').classList.add('hidden');
+    });
+
+    // =========================================================================
+    // PREPARATIONS & AUTOMATIC EXECUTION ("تنفيذ") MATCHING
+    // =========================================================================
+    function findMatchingMeasurementForPrep(clientName, openings) {
+      const targetClient = normalizeText(clientName);
+      const targetOpenings = Number(openings);
+      // Match same client name and same opening count
+      return measurementsList.find(
+        (m) => normalizeText(m.clientName) === targetClient && Number(m.openings) === targetOpenings
+      ) || measurementsList.find(
+        (m) => normalizeText(m.clientName) === targetClient
+      ) || null;
+    }
+
+    function isPreparationAnExecution(prep) {
+      const targetClient = normalizeText(prep.clientName);
+      const targetOpenings = Number(prep.openings);
+      return measurementsList.some(
+        (m) => normalizeText(m.clientName) === targetClient && Number(m.openings) === targetOpenings
+      );
+    }
+
+    document.getElementById('preparation-entry-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const clientName = document.getElementById('prep-client-input').value.trim();
+      const openings = parseInt(document.getElementById('prep-openings-input').value, 10);
+      const date = document.getElementById('prep-date-input').value;
+      const preparedBy = document.getElementById('prep-employee-select').value;
+      const notes = document.getElementById('prep-notes-input').value.trim();
+
+      const matchedMeas = findMatchingMeasurementForPrep(clientName, openings);
+      const exactMatch = matchedMeas && Number(matchedMeas.openings) === openings;
+
+      const itemId = 'prep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const prepPayload = {
+        clientName,
+        openings,
+        date,
+        preparedBy,
+        notes,
+        linkedMeasurementId: matchedMeas ? matchedMeas.id : '',
+        measurerName: matchedMeas ? matchedMeas.recordedBy : '',
+        isExecution: Boolean(exactMatch),
+        createdAt: Date.now()
+      };
+
+      try {
+        await set(ref(db, `preparations/${itemId}`), prepPayload);
+        e.target.reset();
+        document.getElementById('prep-date-input').value = todayDateString();
+        if (STAFF_PROFILES.includes(activeProfileName)) {
+          document.getElementById('prep-employee-select').value = activeProfileName;
+        }
+        showToast(
+          exactMatch
+            ? `تم تسجيل التحضير واحتسابه "تنفيذ" لمقايسة (${matchedMeas.recordedBy})`
+            : 'تم تسجيل التحضير بنجاح',
+          'success'
+        );
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر حفظ التحضير في السحابة', 'error');
+      }
+    });
+
+    // =========================================================================
+    // SOFT DELETE & RESTORE (deleted_archive/{itemId})
+    // =========================================================================
+    window.openSoftDeleteModal = function (collectionName, itemId) {
+      if (!isManagerOrAdmin()) return;
+      pendingSoftDelete = { collectionName, itemId };
+      if (collectionName === 'measurements') {
+        const m = measurementsList.find((x) => x.id === itemId);
+        document.getElementById('soft-delete-summary').textContent = m
+          ? `مقايسة العميل: ${m.clientName} (${m.openings} فتحات - ${Number(m.area).toFixed(2)} م²)`
+          : '';
+      } else {
+        const p = preparationsList.find((x) => x.id === itemId);
+        document.getElementById('soft-delete-summary').textContent = p
+          ? `تحضير العميل: ${p.clientName} (${p.openings} فتحات)`
+          : '';
+      }
+      document.getElementById('soft-delete-modal').classList.remove('hidden');
+    };
+
+    document.getElementById('cancel-soft-delete-btn').addEventListener('click', () => {
+      pendingSoftDelete = null;
+      document.getElementById('soft-delete-modal').classList.add('hidden');
+    });
+
+    document.getElementById('confirm-soft-delete-btn').addEventListener('click', async () => {
+      if (!isManagerOrAdmin() || !pendingSoftDelete) return;
+      const { collectionName, itemId } = pendingSoftDelete;
+
+      try {
+        const sourceList = collectionName === 'measurements' ? measurementsList : preparationsList;
+        const targetItem = sourceList.find((x) => x.id === itemId);
+        if (!targetItem) return;
+
+        await set(ref(db, `deleted_archive/${itemId}`), {
+          sourceCollection: collectionName,
+          itemId,
+          record: targetItem,
+          archivedBy: activeEmail,
+          deletedAt: Date.now(),
+          deletedAtLabel: new Date().toLocaleString('ar-EG')
+        });
+
+        await remove(ref(db, `${collectionName}/${itemId}`));
+        pendingSoftDelete = null;
+        document.getElementById('soft-delete-modal').classList.add('hidden');
+        showToast('تم نقل السجل إلى سجل المحذوفات', 'warning');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر نقل السجل للأرشيف', 'error');
+      }
+    });
+
+    window.restoreArchivedItem = async function (archiveKey) {
+      if (!isManagerOrAdmin()) return;
+      const entry = archiveList.find((a) => a.archiveKey === archiveKey);
+      if (!entry) return;
+
+      try {
+        const destPath = `${entry.sourceCollection}/${entry.itemId}`;
+        await set(ref(db, destPath), entry.record);
+        await remove(ref(db, `deleted_archive/${archiveKey}`));
+        showToast('تمت استعادة السجل بنجاح', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر استعادة السجل', 'error');
+      }
+    };
+
+    // =========================================================================
+    // RENDERING KPIs, TABLES, REPORTS & EXPORTS
+    // =========================================================================
+    function refreshClientDatalist() {
+      const uniqueNames = [...new Set(measurementsList.map((m) => m.clientName).filter(Boolean))];
+      document.getElementById('existing-clients-datalist').innerHTML = uniqueNames
+        .map((name) => `<option value="${name}"></option>`)
+        .join('');
+    }
+
+    function getExecutedOpeningsForMeasurement(meas) {
+      const normClient = normalizeText(meas.clientName);
+      const measOpenings = Number(meas.openings);
+      return preparationsList
+        .filter((p) => normalizeText(p.clientName) === normClient && Number(p.openings) === measOpenings)
+        .reduce((sum, p) => sum + Number(p.openings || 0), 0);
+    }
+
+    function refreshUI() {
+      refreshClientDatalist();
+      renderTopKPIs();
+      renderMeasurementsTable();
+      renderPreparationsTable();
+      renderReportsAndStats();
+      if (isManagerOrAdmin()) renderArchiveTable();
+    }
+
+    function renderTopKPIs() {
+      const totalMeasCount = measurementsList.length;
+      const totalMeasOpenings = measurementsList.reduce((acc, m) => acc + Number(m.openings || 0), 0);
+
+      // Count openings executed from preparations matching a measurement's client & opening count
+      const executedOpenings = preparationsList
+        .filter((p) => isPreparationAnExecution(p))
+        .reduce((acc, p) => acc + Number(p.openings || 0), 0);
+
+      const rate = totalMeasOpenings > 0
+        ? Math.min(100, Math.round((executedOpenings / totalMeasOpenings) * 100))
+        : 0;
+
+      document.getElementById('kpi-total-measurements').textContent = totalMeasCount;
+      document.getElementById('kpi-measured-openings').textContent = totalMeasOpenings;
+      document.getElementById('kpi-executed-openings').textContent = executedOpenings;
+      document.getElementById('kpi-execution-rate').textContent = `${rate}%`;
+    }
+
+    function renderMeasurementsTable() {
+      const searchQuery = normalizeText(document.getElementById('filter-meas-client').value);
+      const dateQuery = document.getElementById('filter-meas-date').value;
+      const canDelete = isManagerOrAdmin();
+
+      let filtered = [...measurementsList];
+      if (searchQuery) {
+        filtered = filtered.filter((m) => normalizeText(m.clientName).includes(searchQuery));
+      }
+      if (dateQuery) {
+        filtered = filtered.filter((m) => m.date === dateQuery);
+      }
+
+      const tbody = document.getElementById('measurements-table-body');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${canDelete ? 9 : 8}" class="py-8 text-center text-slate-500 font-bold">لا توجد مقايسات مسجلة تطابق البحث</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((m) => {
+        const execCount = getExecutedOpeningsForMeasurement(m);
+        const isDone = execCount >= Number(m.openings);
+
+        const execBadge = isDone
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-check"></i> تنفيذ (${execCount}/${m.openings})</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700"><i class="fa-regular fa-clock"></i> بانتظار التحضير (${execCount}/${m.openings})</span>`;
+
+        const flagBadge = m.statusFlag === 'معدلة'
+          ? `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-500/30">معدلة</span>`
+          : `<span class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-sky-500/15 text-sky-300 border border-sky-500/30">أصلية</span>`;
+
+        return `
+          <tr class="hover:bg-navyElevated/50 transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-300 whitespace-nowrap">${m.date}</td>
+            <td class="py-3.5 px-4 font-extrabold text-white">${m.clientName}</td>
+            <td class="py-3.5 px-4 font-black text-slate-200">${m.openings}</td>
+            <td class="py-3.5 px-4 font-black text-amber-400 whitespace-nowrap">${Number(m.area).toFixed(2)} م²</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${flagBadge}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-200 whitespace-nowrap">${m.recordedBy}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${execBadge}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-400 max-w-[200px] truncate" title="${m.notes || ''}">${m.notes || '—'}</td>
+            ${canDelete ? `
+              <td class="py-3.5 px-4 text-center">
+                <button type="button" onclick="openSoftDeleteModal('measurements', '${m.id}')" title="نقل إلى المحذوفات" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white transition cursor-pointer">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPreparationsTable() {
+      const canDelete = isManagerOrAdmin();
+      const tbody = document.getElementById('preparations-table-body');
+
+      if (preparationsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${canDelete ? 7 : 6}" class="py-8 text-center text-slate-500 font-bold">لا توجد تحضيرات مسجلة بعد</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = preparationsList.map((p) => {
+        const matched = findMatchingMeasurementForPrep(p.clientName, p.openings);
+        const exactExec = matched && Number(matched.openings) === Number(p.openings);
+
+        const execStatus = exactExec
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"><i class="fa-solid fa-circle-check"></i> تنفيذ لمقايسة (${matched.recordedBy})</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-800 text-slate-400 border border-slate-700">تحضير مستقل</span>`;
+
+        return `
+          <tr class="hover:bg-navyElevated/50 transition">
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-300 whitespace-nowrap">${p.date}</td>
+            <td class="py-3.5 px-4 font-extrabold text-white">${p.clientName}</td>
+            <td class="py-3.5 px-4 font-black text-emerald-400">${p.openings}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-200 whitespace-nowrap">${p.preparedBy}</td>
+            <td class="py-3.5 px-4 whitespace-nowrap">${execStatus}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-400 max-w-[200px] truncate" title="${p.notes || ''}">${p.notes || '—'}</td>
+            ${canDelete ? `
+              <td class="py-3.5 px-4 text-center">
+                <button type="button" onclick="openSoftDeleteModal('preparations', '${p.id}')" title="نقل إلى المحذوفات" class="p-2 rounded-lg bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white transition cursor-pointer">
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </td>
+            ` : ''}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderArchiveTable() {
+      document.getElementById('archive-count-badge').textContent = archiveList.length;
+      const tbody = document.getElementById('archive-table-body');
+
+      if (archiveList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-slate-500 font-bold">سجل المحذوفات فارغ</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = archiveList.map((entry) => {
+        const isMeas = entry.sourceCollection === 'measurements';
+        const kindLabel = isMeas ? 'مقايسة' : 'تحضير';
+        const info = isMeas
+          ? `${entry.record.clientName} — ${entry.record.openings} فتحات • ${Number(entry.record.area).toFixed(2)} م² (${entry.record.recordedBy})`
+          : `${entry.record.clientName} — ${entry.record.openings} فتحات (${entry.record.preparedBy})`;
+
+        return `
+          <tr class="hover:bg-navyElevated/50 transition">
+            <td class="py-3.5 px-4 font-extrabold text-rose-300 whitespace-nowrap">${kindLabel}</td>
+            <td class="py-3.5 px-4 font-bold text-white">${info}</td>
+            <td class="py-3.5 px-4 font-mono text-xs text-slate-400 whitespace-nowrap">${entry.deletedAtLabel || ''}</td>
+            <td class="py-3.5 px-4 text-center">
+              <button type="button" onclick="restoreArchivedItem('${entry.archiveKey}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/30 font-extrabold text-xs transition cursor-pointer">
+                <i class="fa-solid fa-rotate-left ml-1"></i> استعادة
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // Daily & Monthly Report Filtering
+    function getReportWindowData() {
+      const mode = document.getElementById('report-filter-mode').value;
+      const monthVal = document.getElementById('report-month-picker').value || currentMonthString();
+      const dayVal = document.getElementById('report-day-picker').value || todayDateString();
+
+      let scopedMeas = [...measurementsList];
+      let scopedPreps = [...preparationsList];
+      let caption = 'إجمالي جميع الفترات المسجلة';
+
+      if (mode === 'month') {
+        scopedMeas = scopedMeas.filter((m) => (m.date || '').startsWith(monthVal));
+        scopedPreps = scopedPreps.filter((p) => (p.date || '').startsWith(monthVal));
+        caption = `تقرير شهر: ${monthVal}`;
+      } else if (mode === 'day') {
+        scopedMeas = scopedMeas.filter((m) => m.date === dayVal);
+        scopedPreps = scopedPreps.filter((p) => p.date === dayVal);
+        caption = `تقرير يوم: ${dayVal}`;
+      }
+
+      return { scopedMeas, scopedPreps, caption };
+    }
+
+    function renderReportsAndStats() {
+      const { scopedMeas, scopedPreps, caption } = getReportWindowData();
+      document.getElementById('report-period-caption').textContent = caption;
+      document.getElementById('report-timestamp-caption').textContent = `تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG')}`;
+
+      const breakdown = STAFF_PROFILES.map((person) => {
+        const personMeas = scopedMeas.filter((m) => m.recordedBy === person);
+        const measCount = personMeas.length;
+        const measArea = personMeas.reduce((s, m) => s + Number(m.area || 0), 0);
+        const madeOpenings = personMeas.reduce((s, m) => s + Number(m.openings || 0), 0);
+
+        // Executed openings attributed to this person's measurements (matching client name & opening count)
+        const executedOpenings = scopedPreps
+          .filter((p) => {
+            const normP = normalizeText(p.clientName);
+            const pOpen = Number(p.openings);
+            return personMeas.some(
+              (m) => normalizeText(m.clientName) === normP && Number(m.openings) === pOpen
+            );
+          })
+          .reduce((s, p) => s + Number(p.openings || 0), 0);
+
+        const execPercent = madeOpenings > 0
+          ? Math.min(100, Math.round((executedOpenings / madeOpenings) * 100))
+          : 0;
+
+        return { person, measCount, measArea, madeOpenings, executedOpenings, execPercent };
+      });
+
+      document.getElementById('per-person-cards').innerHTML = breakdown.map((item) => `
+        <div class="luxury-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl gold-cta font-black flex items-center justify-center text-base">
+                ${item.person.charAt(0)}
+              </div>
+              <div>
+                <h4 class="text-base font-black text-white">${item.person}</h4>
+                <p class="text-[11px] text-slate-400 font-semibold">${item.measCount} مقايسات • ${item.measArea.toFixed(2)} م²</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-black bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              ${item.execPercent}%
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-800 text-center">
+            <div class="bg-navyInput rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-400 font-bold">فتحات مسجلة</p>
+              <p class="text-lg font-black text-sky-400 mt-0.5">${item.madeOpenings}</p>
+            </div>
+            <div class="bg-navyInput rounded-xl p-2.5">
+              <p class="text-[11px] text-slate-400 font-bold">فتحات منفذة</p>
+              <p class="text-lg font-black text-emerald-400 mt-0.5">${item.executedOpenings}</p>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+            <div class="bg-gradient-to-l from-amber-400 to-emerald-400 h-2 rounded-full transition-all duration-500" style="width: ${item.execPercent}%"></div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('per-person-table-body').innerHTML = breakdown.map((item) => `
+        <tr class="hover:bg-navyElevated/50 transition">
+          <td class="py-3.5 px-4 font-black text-amber-400">${item.person}</td>
+          <td class="py-3.5 px-4 font-bold text-white">${item.measCount}</td>
+          <td class="py-3.5 px-4 font-bold text-slate-200">${item.measArea.toFixed(2)} م²</td>
+          <td class="py-3.5 px-4 font-bold text-sky-400">${item.madeOpenings}</td>
+          <td class="py-3.5 px-4 font-bold text-emerald-400">${item.executedOpenings}</td>
+          <td class="py-3.5 px-4 font-black text-amber-400">${item.execPercent}%</td>
+        </tr>
+      `).join('');
+    }
+
+    // Real Excel (.xlsx) Export
+    document.getElementById('export-xlsx-btn').addEventListener('click', () => {
+      try {
+        const { scopedMeas, scopedPreps } = getReportWindowData();
+
+        const measRows = scopedMeas.map((m) => ({
+          'التاريخ': m.date,
+          'اسم العميل': m.clientName,
+          'عدد الفتحات': Number(m.openings || 0),
+          'إجمالي المساحة (م²)': Number(m.area || 0),
+          'حالة المقايسة': m.statusFlag || 'أصلية',
+          'القائم بالمقايسة': m.recordedBy,
+          'ملاحظات': m.notes || ''
+        }));
+
+        const prepRows = scopedPreps.map((p) => ({
+          'التاريخ': p.date,
+          'اسم العميل': p.clientName,
+          'عدد الفتحات': Number(p.openings || 0),
+          'القائم بالتحضير': p.preparedBy,
+          'تنفيذ': isPreparationAnExecution(p) ? 'نعم' : 'لا',
+          'ملاحظات': p.notes || ''
+        }));
+
+        const wb = XLSX.utils.book_new();
+        const wsMeas = XLSX.utils.json_to_sheet(measRows.length ? measRows : [{ 'ملاحظة': 'لا توجد مقايسات' }]);
+        const wsPrep = XLSX.utils.json_to_sheet(prepRows.length ? prepRows : [{ 'ملاحظة': 'لا توجد تحضيرات' }]);
+
+        XLSX.utils.book_append_sheet(wb, wsMeas, 'المقايسات');
+        XLSX.utils.book_append_sheet(wb, wsPrep, 'التحضيرات');
+
+        XLSX.writeFile(wb, `تقرير_حمدي_هارون_${todayDateString()}.xlsx`);
+        showToast('تم تصدير ملف Excel بنجاح', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('حدث خطأ أثناء تصدير Excel', 'error');
+      }
+    });
+
+    // PNG Report Snapshot Export
+    document.getElementById('export-png-btn').addEventListener('click', async () => {
+      try {
+        showToast('جاري تجهيز صورة التقرير...', 'info');
+        const zone = document.getElementById('report-export-zone');
+        const canvas = await html2canvas(zone, { backgroundColor: '#090f1d', scale: 2 });
+        const link = document.createElement('a');
+        link.download = `إحصائيات_حمدي_هارون_${todayDateString()}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('تم تحميل صورة التقرير PNG', 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('تعذر تحميل صورة التقرير', 'error');
+      }
+    });
+
+    // =========================================================================
+    // TAB NAVIGATION & FILTER CONTROLS
+    // =========================================================================
+    document.querySelectorAll('.workspace-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const secId = btn.getAttribute('data-section');
+        document.querySelectorAll('.workspace-section').forEach((sec) => sec.classList.add('hidden'));
+        document.getElementById(secId).classList.remove('hidden');
+
+        document.querySelectorAll('.workspace-tab-btn').forEach((b) => {
+          if (b.id === 'tab-btn-deleted-archive') {
+            b.className = 'workspace-tab-btn bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer mr-auto';
+          } else {
+            b.className = 'workspace-tab-btn bg-navyCard hover:bg-navyElevated text-slate-300 border border-slate-700/80 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer';
+          }
+        });
+
+        if (btn.id === 'tab-btn-deleted-archive') {
+          btn.className = 'workspace-tab-btn bg-rose-600 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer mr-auto';
+        } else {
+          btn.className = 'workspace-tab-btn bg-amber-400 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 transition cursor-pointer';
+        }
+      });
+    });
+
+    document.getElementById('filter-meas-client').addEventListener('input', renderMeasurementsTable);
+    document.getElementById('filter-meas-date').addEventListener('change', renderMeasurementsTable);
+    document.getElementById('reset-meas-filters-btn').addEventListener('click', () => {
+      document.getElementById('filter-meas-client').value = '';
+      document.getElementById('filter-meas-date').value = '';
+      renderMeasurementsTable();
+    });
+
+    document.getElementById('report-filter-mode').addEventListener('change', (e) => {
+      const val = e.target.value;
+      document.getElementById('report-month-container').classList.toggle('hidden', val !== 'month');
+      document.getElementById('report-day-container').classList.toggle('hidden', val !== 'day');
+      renderReportsAndStats();
+    });
+    document.getElementById('report-month-picker').addEventListener('change', renderReportsAndStats);
+    document.getElementById('report-day-picker').addEventListener('change', renderReportsAndStats);
+  </script>
+</body>
+</html>
